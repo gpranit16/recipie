@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "./contexts/AuthContext";
+import AuroraBackground from "./components/ui/aurora-background";
+import NavigationComponent from "./components/Navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,11 +27,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-violet-500/20`}>        
+        <AuroraBackground />
         <AuthProvider>
-          {children}
+          <div className="relative z-10">
+            <NavigationComponent />
+            {children}
+          </div>
         </AuthProvider>
       </body>
     </html>

@@ -1,12 +1,10 @@
 "use client";
 
-import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50 flex flex-col">
-      <Navigation />
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 flex-1">
         <h1 className="text-4xl font-bold tracking-tight text-gray-900 mb-6">About RecipeShare</h1>
         <p className="text-lg text-gray-700 leading-relaxed max-w-3xl mb-8">

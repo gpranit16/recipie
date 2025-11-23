@@ -1,5 +1,60 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Features
+
+- Next.js App Router + TypeScript
+- Supabase authentication & Postgres backend
+- Tailwind CSS design system (glassmorphism + warm gradients)
+- Framer Motion animations
+- Reusable UI primitives in `app/components/ui` (button, card, input, textarea, badge, skeleton, etc.)
+- Animated geometric hero component (`shape-landing-hero.tsx`)
+
+## UI Components Path
+
+All reusable UI and animated showcase components live under `app/components/ui`. This mirrors the shadcn/ui style of isolating presentational concerns. If you add new design-focused elements (e.g. a pricing section, hero, carousel) place them here for consistency alongside the `cn` utility in `utils.ts`.
+
+If your project did not already have this folder, creating `app/components/ui` avoids scattering styles across pages and eases tree-shaking & code ownership. It provides a single place for design tokens & variants.
+
+## HeroGeometric Component
+
+File: `app/components/ui/shape-landing-hero.tsx`
+
+Props:
+- `badge?: string` – label chip text
+- `title1?: string` – first headline line
+- `title2?: string` – second headline line (gradient accent)
+- `description?: string` – supporting paragraph
+
+The demo wrapper (`demo-hero-geometric.tsx`) exports `DemoHeroGeometric` customized for RecipeShare copy.
+
+Usage example:
+
+```tsx
+import { HeroGeometric } from '@/components/ui/shape-landing-hero';
+
+export default function Landing() {
+	return (
+		<HeroGeometric
+			badge="RecipeShare"
+			title1="Elevate Your"
+			title2="Culinary Vision"
+			description="Discover, cook, and share inspiring recipes enriched by a vibrant community."
+		/>
+	);
+}
+```
+
+Responsive behavior: Shapes reposition using percentage offsets; typography scales via Tailwind responsive classes. Motion staggers chip, headings, description. The component is purely presentational—no external state required.
+
+Optional image enhancement: Wrap with a parent overlaying an Unsplash food background such as `https://images.unsplash.com/photo-1504674900247-0877df9cc836` (food spread) or `https://images.unsplash.com/photo-1512058564366-c9e3e0468e27` (ingredient flat lay), e.g.
+
+```tsx
+<div className="relative bg-cover bg-center" style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1400&q=80)' }}>
+	<HeroGeometric />
+</div>
+```
+
+
 ## Getting Started
 
 First, run the development server:

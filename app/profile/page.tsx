@@ -6,6 +6,10 @@ import ProtectedRoute from '../components/ProtectedRoute';
 import Navigation from '../components/Navigation';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { motion } from 'framer-motion';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../components/ui/card';
+import { Input } from '../components/ui/input';
+import { Button } from '../components/ui/button';
 
 export default function ProfilePage() {
   const { user, profile, loading: authLoading, refreshProfile } = useAuth();
@@ -84,39 +88,44 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50">
+      <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-100 to-rose-100">
         <Navigation />
-
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Your Profile</h1>
-            <p className="mt-1 text-sm text-gray-600">Edit your display name and username.</p>
+        <motion.div
+          initial={{ opacity: 0, y: 32 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8"
+        >
+          <div className="mb-10">
+            <h1 className="text-4xl font-semibold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-orange-600 via-rose-600 to-red-600">Your Profile</h1>
+            <p className="mt-2 text-sm text-gray-600">Edit your display name and username.</p>
           </div>
-
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {error && <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-800">{error}</div>}
-              {success && <div className="rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-800">{success}</div>}
-
-              <div>
-                <label htmlFor="user_name" className="block text-sm font-medium text-gray-700 mb-2">Username *</label>
-                <input id="user_name" name="user_name" value={formData.user_name} onChange={handleChange} className="w-full rounded-lg border border-gray-200 px-4 py-3" />
-              </div>
-
-              <div>
-                <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 mb-2">Full name</label>
-                <input id="full_name" name="full_name" value={formData.full_name} onChange={handleChange} className="w-full rounded-lg border border-gray-200 px-4 py-3" />
-              </div>
-
-              {/* bio removed because DB does not include bio column */}
-
-              <div className="flex items-center justify-end gap-4 pt-4 border-t border-gray-200">
-                <button type="button" onClick={() => router.push('/dashboard')} className="rounded-lg border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700">Cancel</button>
-                <button type="submit" disabled={loading} className="rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{loading ? 'Saving...' : 'Save changes'}</button>
-              </div>
-            </form>
-          </div>
-        </div>
+          <Card className="backdrop-blur-md bg-white/60 border-white/40 shadow-xl">
+            <CardHeader className="pb-0">
+              <CardTitle className="text-lg font-medium text-gray-800">Account Details</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <form onSubmit={handleSubmit} className="space-y-8">
+                {error && <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-800">{error}</div>}
+                {success && <div className="rounded-lg bg-green-50 border border-green-200 p-4 text-sm text-green-800">{success}</div>}
+                <div className="space-y-2">
+                  <label htmlFor="user_name" className="block text-xs font-semibold tracking-wide uppercase text-orange-700">Username *</label>
+                  <Input id="user_name" name="user_name" value={formData.user_name} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="full_name" className="block text-xs font-semibold tracking-wide uppercase text-orange-700">Full Name</label>
+                  <Input id="full_name" name="full_name" value={formData.full_name} onChange={handleChange} />
+                </div>
+                <CardFooter className="flex justify-end gap-4 pt-6 border-t border-white/40">
+                  <Button type="button" variant="outline" onClick={() => router.push('/dashboard')} className="bg-white/60 backdrop-blur hover:bg-white/80">Cancel</Button>
+                  <Button type="submit" disabled={loading} className="bg-gradient-to-r from-orange-600 to-rose-600 hover:from-orange-500 hover:to-rose-500 disabled:opacity-50">
+                    {loading ? 'Saving...' : 'Save changes'}
+                  </Button>
+                </CardFooter>
+              </form>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
     </ProtectedRoute>
   );

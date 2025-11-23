@@ -8,13 +8,13 @@ import { supabase } from '@/lib/supabase/client';
 import type { Recipe } from '@/supabase/types';
 import ProtectedRoute from '../components/ProtectedRoute';
 import RecipeCardSkeleton from '../components/RecipeCardSkeleton';
-import Navigation from '../components/Navigation';
 
 export default function DashboardPage() {
   const { user, profile, loading: authLoading } = useAuth();
   const router = useRouter();
-  const [userRecipes, setUserRecipes] = useState<Recipe[]>([]);
-  const [communityRecipes, setCommunityRecipes] = useState<Recipe[]>([]);
+  type RecipeRow = Recipe & { profile?: { id: string; user_name: string; full_name: string | null } | null };
+  const [userRecipes, setUserRecipes] = useState<RecipeRow[]>([]);
+  const [communityRecipes, setCommunityRecipes] = useState<RecipeRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,8 +28,8 @@ export default function DashboardPage() {
     if (!user) return;
     setLoading(true);
     setError(null);
-    let myData: any[] = [];
-    let communityData: any[] = [];
+  let myData: RecipeRow[] = [];
+  let communityData: RecipeRow[] = [];
     try {
       const [myRes, communityRes] = await Promise.all([
         supabase
@@ -62,14 +62,14 @@ export default function DashboardPage() {
 
       const combined = [...myData, ...communityData];
       if (combined.length) {
-        const userIds = [...new Set(combined.map((r: any) => r.user_id))];
+        const userIds = [...new Set(combined.map(r => r.user_id))];
         const { data: profilesData } = await supabase
           .from('profiles')
           .select('id, user_name, full_name')
           .in('id', userIds);
-        const attachProfiles = (arr: any[]) => arr.map((r: any) => ({
+        const attachProfiles = (arr: RecipeRow[]): RecipeRow[] => arr.map(r => ({
           ...r,
-          profile: (profilesData as any)?.find((p: any) => p.id === r.user_id) || null,
+          profile: (profilesData as { id: string; user_name: string; full_name: string | null }[] | null)?.find(p => p.id === r.user_id) || null,
         }));
         setUserRecipes(attachProfiles(myData));
         setCommunityRecipes(attachProfiles(communityData));
@@ -103,8 +103,6 @@ export default function DashboardPage() {
   return (
     <ProtectedRoute>
       <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-amber-50">
-        {/* Navigation */}
-        <Navigation />
 
         {/* Header */}
         <div className="border-b border-orange-100 bg-white/80 backdrop-blur-md">
@@ -159,7 +157,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="mb-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {userRecipes.map(recipe => {
-                    const recipeProfile = (recipe as any).profile;
+                    const recipeProfile = recipe.profile;
                     const authorName = recipeProfile?.user_name || recipeProfile?.full_name || 'You';
                     return (
                       <div
@@ -206,7 +204,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {communityRecipes.map(recipe => {
-                    const recipeProfile = (recipe as any).profile;
+                    const recipeProfile = recipe.profile;
                     const authorName = recipeProfile?.user_name || recipeProfile?.full_name || 'Unknown';
                     return (
                       <div
